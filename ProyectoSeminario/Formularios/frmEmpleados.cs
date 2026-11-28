@@ -37,56 +37,42 @@ namespace ProyectoSeminario.Windows.Formularios
 
         private void RecargarGrilla()
         {
-            try
-            {
-                totalRecords = _servicio!.GetCantidad(filter);
-                totalPages = (int)Math.Ceiling((decimal)totalRecords / pageSize);
-                LoadData(filter);
-            }
-            catch (Exception)
-            {
-
-                throw;
-            }
+            LoadData(filter);
         }
 
-        private void LoadData(Func<Empleado, bool>? filter = null)
+        private void LoadData(Func<Empleado, bool>? filtroActual = null)
         {
+            // Se detiene temporalmente el evento para evitar cambios de página
+            // mientras se actualiza el combo.
+            cboPaginas.SelectedIndexChanged -= cboPaginas_SelectedIndexChanged;
             try
             {
-                lista = _servicio!.GetLista(currentPage, pageSize, filter);
-                if (lista.Count > 0)
-                {
-                    MostrarDatosEnGrilla(lista);
-                    if (cboPaginas.Items.Count != totalPages)
-                    {
-                        CombosHelper.CargarComboPaginas(ref cboPaginas, totalPages);
-                    }
-                    txtCantidadPaginas.Text = totalPages.ToString();
-                    cboPaginas.SelectedIndexChanged -= cboPaginas_SelectedIndexChanged!;
-                    cboPaginas.SelectedIndex = currentPage == 1 ? 0 : currentPage - 1;
-                    cboPaginas.SelectedIndexChanged += cboPaginas_SelectedIndexChanged!;
+                totalRecords = _servicio!.GetCantidad(filtroActual);
+                totalPages = (int)Math.Ceiling((decimal)totalRecords / pageSize);
+                currentPage = Math.Clamp(currentPage, 1, Math.Max(1, totalPages));
 
-                }
-                else
-                {
-                    MessageBox.Show("No se encontraron registros!!!", "Mensaje",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    MessageBox.Show("No hay registros", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    currentPage = 1;
-                    filter = null;
-                    tsbFiltrar.Enabled = true;
-                    tsbFiltrar.BackColor = SystemColors.Control;
-                    RecargarGrilla();
-                }
+                lista = totalRecords == 0
+                    ? new List<Empleado>()
+                    : _servicio.GetLista(currentPage, pageSize, filtroActual);
+                MostrarDatosEnGrilla(lista);
+
+                cboPaginas.Items.Clear();
+                for (int pagina = 1; pagina <= totalPages; pagina++)
+                    cboPaginas.Items.Add(pagina);
+
+                cboPaginas.SelectedIndex = totalPages > 0 ? currentPage - 1 : -1;
+                txtCantidadPaginas.Text = totalPages.ToString();
+                btnPrimero.Enabled = totalPages > 0 && currentPage > 1;
+                btnAnterior.Enabled = totalPages > 0 && currentPage > 1;
+                btnSiguiente.Enabled = totalPages > 0 && currentPage < totalPages;
+                btnUltimo.Enabled = totalPages > 0 && currentPage < totalPages;
             }
-            catch (Exception)
+            finally
             {
-
-                throw;
+                cboPaginas.SelectedIndexChanged += cboPaginas_SelectedIndexChanged;
             }
-
         }
+
         //Prueba de comentario
         private void MostrarDatosEnGrilla(List<Empleado> lista)
         {
@@ -105,7 +91,8 @@ namespace ProyectoSeminario.Windows.Formularios
 
         private void cboPaginas_SelectedIndexChanged(object sender, EventArgs e)
         {
-            currentPage = int.Parse(cboPaginas.Text);
+            if (cboPaginas.SelectedItem == null) return;
+            currentPage = Convert.ToInt32(cboPaginas.SelectedItem);
             LoadData(filter);
         }
 
@@ -135,6 +122,7 @@ namespace ProyectoSeminario.Windows.Formularios
 
         private void btnUltimo_Click(object sender, EventArgs e)
         {
+            if (totalPages == 0) return;
             currentPage = totalPages;
             LoadData(filter);
         }
@@ -157,7 +145,7 @@ namespace ProyectoSeminario.Windows.Formularios
                     totalPages = (int)Math.Ceiling((decimal)totalRecords / pageSize);
                     //Preguntar a Carlos sobre línea 159
                     currentPage = 1;
-                    LoadData();
+                    RecargarGrilla();
 
                     MessageBox.Show("Registro agregado",
                         "Mensaje",
@@ -182,44 +170,39 @@ namespace ProyectoSeminario.Windows.Formularios
             }
         }
 
-        private void tsbFiltrar_Click(object sender, EventArgs e)
+        private void txtBuscar_TextChanged(object sender, EventArgs e)
         {
-            frmFiltroTexto frm = new frmFiltroTexto() { Text = "Ingresar texto para buscar por empleado" };
-            DialogResult dr = frm.ShowDialog(this);
-            try
-            {
-                var textoFiltro = frm.GetTexto();
-                if (textoFiltro is null || textoFiltro == string.Empty)
-                {
-                    return;
-                }
-                filter = (e => e.Nombre.ToUpper()
+            string texto = txtBuscar.Text.Trim();
+            filter = texto.Length == 0
+                ? null
+                : empleado =>
+                    (empleado.Nombre?.Contains(texto, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (empleado.Apellido?.Contains(texto, StringComparison.OrdinalIgnoreCase) ?? false);
 
-                    .Contains(textoFiltro.ToUpper()) || (e.Apellido.ToUpper().Contains(textoFiltro.ToUpper())));
-                totalRecords = _servicio!.GetCantidad(filter);
-                currentPage = 1;
-                if (totalRecords > 0)
-                {
-                    totalPages = (int)Math.Ceiling((decimal)totalRecords / pageSize);
-                    tsbFiltrar.Enabled = false;
-                    LoadData(filter);
-                }
-                else
-                {
-                    MessageBox.Show("No se encontraron registros!!!", "Mensaje",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    filter = null;
-                }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            currentPage = 1;
+            RecargarGrilla();
         }
 
-    
+        private void btnLimpiarBusqueda_Click(object sender, EventArgs e)
+        {
+            if (txtBuscar.TextLength > 0)
+                txtBuscar.Clear(); // TextChanged recupera el listado completo.
+            else
+            {
+                filter = null;
+                currentPage = 1;
+                RecargarGrilla();
+            }
+            txtBuscar.Focus();
+        }
 
-    private void tsbEditar_Click(object sender, EventArgs e)
+        private void tsbFiltrar_Click(object sender, EventArgs e)
+        {
+            // Mantenido por compatibilidad con el Designer anterior.
+            txtBuscar.Focus();
+        }
+
+        private void tsbEditar_Click(object sender, EventArgs e)
         {
             if (dgvDatos.SelectedRows.Count == 0)
             {
@@ -302,14 +285,14 @@ namespace ProyectoSeminario.Windows.Formularios
             try
             {
                 DialogResult dr = MessageBox.Show($@"¿Desea desactivar el empleado {empleado.Nombre}?",
-                        "Confirmar activación",
+                        "Confirmar desactivación",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Question,
                         MessageBoxDefaultButton.Button2);
                 if (dr == DialogResult.Yes)
                 {
                     _servicio!.Desactivar(empleado.EmpleadoId);
-                    LoadData();
+                    RecargarGrilla();
                     MessageBox.Show("Registro desactivado",
                         "Mensaje",
                         MessageBoxButtons.OK,
@@ -353,7 +336,7 @@ namespace ProyectoSeminario.Windows.Formularios
                 if (dr == DialogResult.Yes)
                 {
                     _servicio!.Activar(empleado.EmpleadoId);
-                    LoadData();
+                    RecargarGrilla();
                     MessageBox.Show("Registro activado",
                         "Mensaje",
                         MessageBoxButtons.OK,
@@ -378,12 +361,14 @@ namespace ProyectoSeminario.Windows.Formularios
 
         private void tsbRefrescar_Click(object sender, EventArgs e)
         {
-            filter = null;
-            currentPage = 1;
-            tsbFiltrar.Enabled = true;
-            tsbFiltrar.Enabled = true;
-            RecargarGrilla();
-
+            if (txtBuscar.TextLength > 0)
+                txtBuscar.Clear();
+            else
+            {
+                filter = null;
+                currentPage = 1;
+                RecargarGrilla();
+            }
         }
     }
 }

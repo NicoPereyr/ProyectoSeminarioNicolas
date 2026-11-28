@@ -1,88 +1,91 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using ProyectoSeminario.Entidades.Dtos;
 using ProyectoSeminario.Entidades.Entidades;
 using ProyectoSeminario.Servicios.Interfaces;
 
 namespace ProyectoSeminario.Windows.Formularios
 {
-
     public partial class frmCategoriasAE : Form
     {
-        private readonly IServiceProvider? _serviceProvider;
-        private readonly IServiciosCategorias? _servicio;
-
+        private readonly IServiceProvider _serviceProvider;
+        private readonly IServiciosCategorias _servicio;
         private Categoria? categoria;
 
         public frmCategoriasAE(IServiceProvider? serviceProvider)
         {
             InitializeComponent();
-            if (serviceProvider == null)
-            {
-                throw new ApplicationException("Dependencias no cargadas");
-            }
-            _serviceProvider = serviceProvider;
-            _servicio = _serviceProvider?.GetService<IServiciosCategorias>()
-                ?? throw new ApplicationException("Dependencias no cargadas!!!"); ;
+            _serviceProvider = serviceProvider
+                ?? throw new ApplicationException("Dependencias no cargadas");
+            _servicio = _serviceProvider.GetService<IServiciosCategorias>()
+                ?? throw new ApplicationException("Servicio de categorías no disponible");
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            bool esEdicion = categoria != null;
+            lblTituloAE.Text = esEdicion ? "Editar categoría" : "Agregar categoría";
+            lblSubtituloAE.Text = esEdicion
+                ? "MODIFICÁ LOS DATOS DE LA CATEGORÍA"
+                : "REGISTRÁ UNA NUEVA CATEGORÍA";
+            Text = lblTituloAE.Text;
+
+            if (esEdicion)
+                txtNombreCategoria.Text = categoria!.NombreCategoria;
+
+            txtNombreCategoria.Select();
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
+            DialogResult = DialogResult.Cancel;
             Close();
         }
 
         private void btnAceptar_Click(object sender, EventArgs e)
         {
-            if (ValidarDatos())
+            if (!ValidarDatos()) return;
+
+            if (categoria is null)
             {
-                if (categoria is null)
+                categoria = new Categoria
                 {
-                    categoria = new Categoria();
-                }
-                categoria.NombreCategoria = txtNombreCategoria.Text;
-                categoria.Activa = true;
-                DialogResult = DialogResult.OK;
+                    Activa = true
+                };
             }
+
+            categoria.NombreCategoria = txtNombreCategoria.Text.Trim();
+            // Al editar se conserva Activa, aunque la categoría esté desactivada.
+            DialogResult = DialogResult.OK;
+            Close();
         }
 
         private bool ValidarDatos()
         {
-            bool valido = true;
             errorProvider1.Clear();
-            if (string.IsNullOrEmpty(txtNombreCategoria.Text))
+            if (string.IsNullOrWhiteSpace(txtNombreCategoria.Text))
             {
-                valido = false;
-                errorProvider1.SetError(txtNombreCategoria, "Nombre de categoria es requerido");
+                errorProvider1.SetError(txtNombreCategoria, "Ingresá el nombre de la categoría.");
+                txtNombreCategoria.Focus();
+                return false;
             }
-            return valido;
+            return true;
         }
 
         public void SetCategoria(Categoria categoria)
         {
             this.categoria = categoria;
         }
-        public Categoria? GetCategoria()
-        {
-            return categoria;
-        }
+
+        public Categoria? GetCategoria() => categoria;
 
         public void SetCategoriaDto(Categoria categoriaDto)
         {
-            this.categoria = new Categoria
+            categoria = new Categoria
             {
                 CategoriaId = categoriaDto.CategoriaId,
                 NombreCategoria = categoriaDto.NombreCategoria,
-                Activa = true // O toma el valor correspondiente si lo tienes en el DTO
+                Activa = categoriaDto.Activa
             };
-        }
-
-        protected override void OnLoad(EventArgs e)
-        {
-            base.OnLoad(e);
-            // Si el objeto ya está en la grilla, toma los datos de ahí y los muestra en frmAE
-            if (categoria != null)
-            {
-                txtNombreCategoria.Text = categoria.NombreCategoria;
-            }
         }
     }
 }

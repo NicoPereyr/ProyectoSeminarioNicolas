@@ -39,11 +39,16 @@
             lblTituloModerno = new Label();
             lblSubtituloModerno = new Label();
             panelGrilla = new Panel();
+            panelBusqueda = new Panel();
+            lblBuscarIntegrado = new Label();
+            txtBuscar = new TextBox();
+            btnLimpiarBusqueda = new Button();
             topTS.SuspendLayout();
             panelNavegacion.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvDatos).BeginInit();
             panelEncabezado.SuspendLayout();
             panelGrilla.SuspendLayout();
+            panelBusqueda.SuspendLayout();
             SuspendLayout();
             //
             // panelEncabezado
@@ -150,6 +155,7 @@
             tsbBuscar.Size = new Size(94, 34);
             tsbBuscar.Name = "tsbBuscar";
             tsbBuscar.Text = "Buscar";
+            tsbBuscar.Visible = false; // La búsqueda ahora está integrada.
             tsbBuscar.Click += tsbBuscar_Click;
             //
             // tsbRefrescar
@@ -177,6 +183,7 @@
             tsbFiltrar.Name = "tsbFiltrar";
             tsbFiltrar.Text = "Filtrar";
             tsbFiltrar.Enabled = false; // La función original aún está vacía.
+            tsbFiltrar.Visible = false;
             tsbFiltrar.Click += tsbFiltrar_Click;
             //
             // panelNavegacion
@@ -273,6 +280,47 @@
             btnUltimo.FlatAppearance.BorderSize = 0;
             btnUltimo.Click += btnUltimo_Click;
             //
+            // panelBusqueda: permanece debajo de la barra de acciones.
+            panelBusqueda.Name = "panelBusqueda";
+            panelBusqueda.Dock = DockStyle.Top;
+            panelBusqueda.Height = 82;
+            panelBusqueda.BackColor = Color.FromArgb(246, 243, 238);
+            panelBusqueda.Controls.Add(lblBuscarIntegrado);
+            panelBusqueda.Controls.Add(txtBuscar);
+            panelBusqueda.Controls.Add(btnLimpiarBusqueda);
+
+            // lblBuscarIntegrado
+            lblBuscarIntegrado.AutoSize = true;
+            lblBuscarIntegrado.Name = "lblBuscarIntegrado";
+            lblBuscarIntegrado.Text = "Buscar categoría";
+            lblBuscarIntegrado.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblBuscarIntegrado.ForeColor = Color.FromArgb(55, 50, 47);
+            lblBuscarIntegrado.Location = new Point(29, 7);
+
+            // txtBuscar
+            txtBuscar.Name = "txtBuscar";
+            txtBuscar.PlaceholderText = "Escribí el nombre de la categoría...";
+            txtBuscar.Font = new Font("Segoe UI", 11F);
+            txtBuscar.Location = new Point(29, 34);
+            txtBuscar.Size = new Size(690, 30);
+            txtBuscar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtBuscar.TabIndex = 0;
+            txtBuscar.TextChanged += txtBuscar_TextChanged;
+
+            // btnLimpiarBusqueda
+            btnLimpiarBusqueda.Name = "btnLimpiarBusqueda";
+            btnLimpiarBusqueda.Text = "Limpiar";
+            btnLimpiarBusqueda.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnLimpiarBusqueda.BackColor = Color.FromArgb(225, 219, 214);
+            btnLimpiarBusqueda.ForeColor = Color.FromArgb(45, 35, 30);
+            btnLimpiarBusqueda.FlatStyle = FlatStyle.Flat;
+            btnLimpiarBusqueda.FlatAppearance.BorderSize = 0;
+            btnLimpiarBusqueda.Location = new Point(740, 31);
+            btnLimpiarBusqueda.Size = new Size(120, 35);
+            btnLimpiarBusqueda.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnLimpiarBusqueda.Cursor = Cursors.Hand;
+            btnLimpiarBusqueda.Click += btnLimpiarBusqueda_Click;
+            //
             // panelGrilla
             //
             panelGrilla.BackColor = Color.FromArgb(246, 243, 238);
@@ -339,6 +387,7 @@
             ClientSize = new Size(1050, 728);
             Controls.Add(panelGrilla);
             Controls.Add(panelNavegacion);
+            Controls.Add(panelBusqueda);
             Controls.Add(topTS);
             Controls.Add(panelEncabezado);
             Name = "frmCategorias";
@@ -352,6 +401,8 @@
             panelEncabezado.ResumeLayout(false);
             panelEncabezado.PerformLayout();
             panelGrilla.ResumeLayout(false);
+            panelBusqueda.ResumeLayout(false);
+            panelBusqueda.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -381,5 +432,9 @@
         private Label lblTituloModerno;
         private Label lblSubtituloModerno;
         private Panel panelGrilla;
+        private Panel panelBusqueda;
+        private Label lblBuscarIntegrado;
+        private TextBox txtBuscar;
+        private Button btnLimpiarBusqueda;
     }
 }

@@ -6,95 +6,108 @@ namespace ProyectoSeminario.Windows.Formularios
 {
     public partial class frmEmpleadosAE : Form
     {
-        private readonly IServiceProvider? _serviceProvider;
-        private readonly IServiciosEmpleados? _servicio;
-
+        private readonly IServiceProvider _serviceProvider;
+        private readonly IServiciosEmpleados _servicio;
         private Empleado? empleado;
 
         public frmEmpleadosAE(IServiceProvider? serviceProvider)
         {
             InitializeComponent();
-            if (serviceProvider == null)
+
+            _serviceProvider = serviceProvider
+                ?? throw new ApplicationException("Dependencias no cargadas");
+            _servicio = _serviceProvider.GetService<IServiciosEmpleados>()
+                ?? throw new ApplicationException("Servicio de empleados no disponible");
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+
+            bool esEdicion = empleado is not null;
+            lblTituloAE.Text = esEdicion ? "Editar empleado" : "Agregar empleado";
+            lblSubtituloAE.Text = esEdicion
+                ? "MODIFICÁ LOS DATOS DEL EMPLEADO"
+                : "COMPLETÁ LOS DATOS DEL NUEVO EMPLEADO";
+            Text = lblTituloAE.Text;
+
+            if (esEdicion)
             {
-                throw new ApplicationException("Dependencias no cargadas");
+                txtNombre.Text = empleado!.Nombre;
+                txtApellido.Text = empleado.Apellido;
+                txtDocumento.Text = empleado.Documento.ToString();
+                txtPorcentajeComision.Text = empleado.PorcentajeComision.ToString();
+                cboSexo.SelectedItem = empleado.Sexo ? "Hombre" : "Mujer";
             }
-            _serviceProvider = serviceProvider;
-            _servicio = _serviceProvider?.GetService<IServiciosEmpleados>()
-                ?? throw new ApplicationException("Dependencias no cargadas!!!"); ;
+            else
+            {
+                cboSexo.SelectedIndex = -1;
+            }
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
             DialogResult = DialogResult.Cancel;
+            Close();
         }
-
 
         private void btnAceptar_Click(object sender, EventArgs e)
         {
-            if (ValidarDatos())
-            {
-                bool esNuevo = empleado is null;
+            if (!ValidarDatos()) return;
 
-                if (esNuevo)
-                {
-                    empleado = new Empleado();
-                    empleado.Activo = true;
-                }
+            // Los datos se actualizan únicamente después de validar todo.
+            // Para un empleado existente se conserva su estado Activo.
+            if (empleado is null)
+                empleado = new Empleado { Activo = true };
 
-                empleado!.Nombre = txtNombre.Text.Trim();
-                empleado.Apellido = txtApellido.Text.Trim();
-                empleado.Documento = int.Parse(txtDocumento.Text);
-                empleado.PorcentajeComision =
-                    int.Parse(txtPorcentajeComision.Text);
+            empleado.Nombre = txtNombre.Text.Trim();
+            empleado.Apellido = txtApellido.Text.Trim();
+            empleado.Documento = int.Parse(txtDocumento.Text.Trim());
+            empleado.PorcentajeComision = int.Parse(txtPorcentajeComision.Text.Trim());
+            empleado.Sexo = cboSexo.SelectedItem?.ToString() == "Hombre";
 
-                empleado.Sexo = txtSexo.Text.Trim()
-                    .Equals("Hombre", StringComparison.OrdinalIgnoreCase);
-
-                DialogResult = DialogResult.OK;
-            }
+            DialogResult = DialogResult.OK;
+            Close();
         }
-
 
         private bool ValidarDatos()
         {
             bool valido = true;
             errorProvider1.Clear();
-            if (string.IsNullOrEmpty(txtNombre.Text))
-                //|| !System.Text.RegularExpressions.Regex.IsMatch(txtNombre.Text, @"^[a-zA-Z]+(?:\s[a-zA-Z]+$^"))
+
+            if (string.IsNullOrWhiteSpace(txtNombre.Text))
             {
+                errorProvider1.SetError(txtNombre, "El nombre del empleado es obligatorio.");
                 valido = false;
-                errorProvider1.SetError(txtNombre, "Nombre del empleado es requerido");
-            }
-            if (string.IsNullOrEmpty(txtApellido.Text))
-                //|| !System.Text.RegularExpressions.Regex.IsMatch(txtApellido.Text, @"^[a-zA-Z]+(?:\s[a-zA-Z]+$^"))
-            {
-                valido = false;
-                errorProvider1.SetError(txtApellido, "Apellido del empleado es requerido");
-            }
-            if (!System.Text.RegularExpressions.Regex.IsMatch(txtDocumento.Text, @"\d{8}$")
-                || !int.TryParse(txtDocumento.Text, out _))
-            {
-                valido = false;
-                errorProvider1.SetError(txtDocumento, "Documento inválido");
-            }
-            if (string.IsNullOrEmpty(txtPorcentajeComision.Text)
-                || !int.TryParse(txtPorcentajeComision.Text, out var comision)
-                || comision < 0 || comision > 100)
-            {
-                valido = false;
-                errorProvider1.SetError(txtPorcentajeComision, "Porcentaje de comisión es requerido");
             }
 
-            string sexo = txtSexo.Text.Trim();
-
-            if (!sexo.Equals("Hombre", StringComparison.OrdinalIgnoreCase)
-                && !sexo.Equals("Mujer", StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrWhiteSpace(txtApellido.Text))
             {
+                errorProvider1.SetError(txtApellido, "El apellido del empleado es obligatorio.");
                 valido = false;
-                errorProvider1.SetError(txtSexo,
-                    "Debe ingresar Hombre o Mujer");
             }
 
+            string documento = txtDocumento.Text.Trim();
+            if (documento.Length != 8 ||
+                !documento.All(char.IsDigit) ||
+                !int.TryParse(documento, out _))
+            {
+                errorProvider1.SetError(txtDocumento, "El documento debe tener exactamente 8 dígitos.");
+                valido = false;
+            }
+
+            if (!int.TryParse(txtPorcentajeComision.Text.Trim(), out int comision) ||
+                comision < 0 || comision > 100)
+            {
+                errorProvider1.SetError(txtPorcentajeComision, "Ingresá una comisión entre 0 y 100.");
+                valido = false;
+            }
+
+            if (cboSexo.SelectedIndex < 0)
+            {
+                errorProvider1.SetError(cboSexo, "Seleccioná Hombre o Mujer.");
+                valido = false;
+            }
 
             return valido;
         }
@@ -103,37 +116,21 @@ namespace ProyectoSeminario.Windows.Formularios
         {
             this.empleado = empleado;
         }
-        public Empleado? GetEmpleado()
-        {
-            return empleado;
-        }
+
+        public Empleado? GetEmpleado() => empleado;
 
         public void SetEmpleadoDto(Empleado empleadoDto)
         {
-            this.empleado = new Empleado
+            empleado = new Empleado
             {
                 EmpleadoId = empleadoDto.EmpleadoId,
                 Nombre = empleadoDto.Nombre,
                 Apellido = empleadoDto.Apellido,
                 Documento = empleadoDto.Documento,
                 PorcentajeComision = empleadoDto.PorcentajeComision,
-                Sexo=empleadoDto.Sexo,
+                Sexo = empleadoDto.Sexo,
                 Activo = empleadoDto.Activo
             };
-        }
-
-        protected override void OnLoad(EventArgs e)
-        {
-            base.OnLoad(e);
-            // Si el objeto ya está en la grilla, toma los datos de ahí y los muestra en frmAE
-            if (empleado != null)
-            {
-                txtNombre.Text = empleado.Nombre;
-                txtApellido.Text = empleado.Apellido;
-                txtDocumento.Text = empleado.Documento.ToString();
-                txtPorcentajeComision.Text = empleado.PorcentajeComision.ToString();
-                txtSexo.Text = empleado.Sexo ? "Hombre" : "Mujer";
-            }
         }
     }
 }

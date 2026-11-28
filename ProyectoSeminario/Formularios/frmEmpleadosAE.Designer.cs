@@ -2,196 +2,289 @@
 {
     partial class frmEmpleadosAE
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
-            {
+            if (disposing && components != null)
                 components.Dispose();
-            }
             base.Dispose(disposing);
         }
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            panelEncabezado = new Panel();
+            lblTituloAE = new Label();
+            lblSubtituloAE = new Label();
+            panelFormulario = new Panel();
             txtNombre = new TextBox();
-            btnCancelar = new Button();
-            btnAceptar = new Button();
-            label1 = new Label();
+            txtApellido = new TextBox();
             txtDocumento = new TextBox();
+            txtPorcentajeComision = new TextBox();
+            cboSexo = new ComboBox();
+            label1 = new Label();
             label2 = new Label();
             label3 = new Label();
-            txtApellido = new TextBox();
             label4 = new Label();
-            txtPorcentajeComision = new TextBox();
-            errorProvider1 = new ErrorProvider(components);
             label5 = new Label();
-            txtSexo = new TextBox();
+            lblAyuda = new Label();
+            panelBotones = new Panel();
+            btnAceptar = new Button();
+            btnCancelar = new Button();
+            errorProvider1 = new ErrorProvider(components);
+            panelEncabezado.SuspendLayout();
+            panelFormulario.SuspendLayout();
+            panelBotones.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)errorProvider1).BeginInit();
             SuspendLayout();
             // 
-            // txtNombre
+            // panelEncabezado
             // 
-            txtNombre.Location = new Point(159, 33);
-            txtNombre.MaxLength = 25;
-            txtNombre.Name = "txtNombre";
-            txtNombre.Size = new Size(216, 23);
-            txtNombre.TabIndex = 13;
+            panelEncabezado.BackColor = Color.FromArgb(36, 37, 42);
+            panelEncabezado.Controls.Add(lblTituloAE);
+            panelEncabezado.Controls.Add(lblSubtituloAE);
+            panelEncabezado.Dock = DockStyle.Top;
+            panelEncabezado.Name = "panelEncabezado";
+            panelEncabezado.Size = new Size(620, 112);
+            panelEncabezado.TabIndex = 0;
             // 
-            // btnCancelar
+            // lblTituloAE
             // 
-            btnCancelar.Location = new Point(29, 247);
-            btnCancelar.Name = "btnCancelar";
-            btnCancelar.Size = new Size(75, 44);
-            btnCancelar.TabIndex = 12;
-            btnCancelar.Text = "Cancelar";
-            btnCancelar.UseVisualStyleBackColor = true;
-            btnCancelar.Click += btnCancelar_Click;
+            lblTituloAE.AutoSize = true;
+            lblTituloAE.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+            lblTituloAE.ForeColor = Color.White;
+            lblTituloAE.Location = new Point(35, 22);
+            lblTituloAE.Name = "lblTituloAE";
+            lblTituloAE.Text = "Agregar empleado";
             // 
-            // btnAceptar
+            // lblSubtituloAE
             // 
-            btnAceptar.Location = new Point(159, 247);
-            btnAceptar.Name = "btnAceptar";
-            btnAceptar.Size = new Size(75, 44);
-            btnAceptar.TabIndex = 11;
-            btnAceptar.Text = "Aceptar";
-            btnAceptar.UseVisualStyleBackColor = true;
-            btnAceptar.Click += btnAceptar_Click;
+            lblSubtituloAE.AutoSize = true;
+            lblSubtituloAE.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblSubtituloAE.ForeColor = Color.FromArgb(240, 151, 81);
+            lblSubtituloAE.Location = new Point(38, 76);
+            lblSubtituloAE.Name = "lblSubtituloAE";
+            lblSubtituloAE.Text = "COMPLETÁ LOS DATOS DEL NUEVO EMPLEADO";
+            // 
+            // panelFormulario
+            // 
+            panelFormulario.BackColor = Color.FromArgb(246, 243, 238);
+            panelFormulario.Controls.Add(label1);
+            panelFormulario.Controls.Add(txtNombre);
+            panelFormulario.Controls.Add(label2);
+            panelFormulario.Controls.Add(txtApellido);
+            panelFormulario.Controls.Add(label3);
+            panelFormulario.Controls.Add(txtDocumento);
+            panelFormulario.Controls.Add(label4);
+            panelFormulario.Controls.Add(txtPorcentajeComision);
+            panelFormulario.Controls.Add(label5);
+            panelFormulario.Controls.Add(cboSexo);
+            panelFormulario.Controls.Add(lblAyuda);
+            panelFormulario.Dock = DockStyle.Fill;
+            panelFormulario.Name = "panelFormulario";
+            panelFormulario.TabIndex = 1;
             // 
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(14, 36);
+            label1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label1.ForeColor = Color.FromArgb(51, 48, 47);
+            label1.Location = new Point(38, 22);
             label1.Name = "label1";
-            label1.Size = new Size(51, 15);
-            label1.TabIndex = 10;
             label1.Text = "Nombre";
             // 
-            // txtDocumento
+            // txtNombre
             // 
-            txtDocumento.Location = new Point(159, 120);
-            txtDocumento.MaxLength = 8;
-            txtDocumento.Name = "txtDocumento";
-            txtDocumento.Size = new Size(156, 23);
-            txtDocumento.TabIndex = 15;
+            txtNombre.BackColor = Color.White;
+            txtNombre.Font = new Font("Segoe UI", 11F);
+            txtNombre.Location = new Point(38, 45);
+            txtNombre.MaxLength = 25;
+            txtNombre.Name = "txtNombre";
+            txtNombre.Size = new Size(538, 27);
+            txtNombre.TabIndex = 0;
             // 
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(14, 82);
+            label2.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label2.ForeColor = Color.FromArgb(51, 48, 47);
+            label2.Location = new Point(38, 89);
             label2.Name = "label2";
-            label2.Size = new Size(51, 15);
-            label2.TabIndex = 14;
             label2.Text = "Apellido";
+            // 
+            // txtApellido
+            // 
+            txtApellido.BackColor = Color.White;
+            txtApellido.Font = new Font("Segoe UI", 11F);
+            txtApellido.Location = new Point(38, 112);
+            txtApellido.MaxLength = 20;
+            txtApellido.Name = "txtApellido";
+            txtApellido.Size = new Size(538, 27);
+            txtApellido.TabIndex = 1;
             // 
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(14, 123);
+            label3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label3.ForeColor = Color.FromArgb(51, 48, 47);
+            label3.Location = new Point(38, 157);
             label3.Name = "label3";
-            label3.Size = new Size(70, 15);
-            label3.TabIndex = 14;
             label3.Text = "Documento";
             // 
-            // txtApellido
+            // txtDocumento
             // 
-            txtApellido.Location = new Point(159, 79);
-            txtApellido.MaxLength = 20;
-            txtApellido.Name = "txtApellido";
-            txtApellido.Size = new Size(216, 23);
-            txtApellido.TabIndex = 15;
+            txtDocumento.BackColor = Color.White;
+            txtDocumento.Font = new Font("Segoe UI", 11F);
+            txtDocumento.Location = new Point(38, 180);
+            txtDocumento.MaxLength = 8;
+            txtDocumento.Name = "txtDocumento";
+            txtDocumento.Size = new Size(255, 27);
+            txtDocumento.TabIndex = 2;
             // 
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(12, 166);
+            label4.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label4.ForeColor = Color.FromArgb(51, 48, 47);
+            label4.Location = new Point(320, 157);
             label4.Name = "label4";
-            label4.Size = new Size(117, 15);
-            label4.TabIndex = 16;
-            label4.Text = "Porcentaje Comisión";
+            label4.Text = "Comisión (%)";
             // 
             // txtPorcentajeComision
             // 
-            txtPorcentajeComision.Location = new Point(159, 163);
+            txtPorcentajeComision.BackColor = Color.White;
+            txtPorcentajeComision.Font = new Font("Segoe UI", 11F);
+            txtPorcentajeComision.Location = new Point(320, 180);
             txtPorcentajeComision.MaxLength = 3;
             txtPorcentajeComision.Name = "txtPorcentajeComision";
-            txtPorcentajeComision.Size = new Size(112, 23);
-            txtPorcentajeComision.TabIndex = 17;
+            txtPorcentajeComision.Size = new Size(256, 27);
+            txtPorcentajeComision.TabIndex = 3;
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label5.ForeColor = Color.FromArgb(51, 48, 47);
+            label5.Location = new Point(38, 226);
+            label5.Name = "label5";
+            label5.Text = "Sexo";
+            // 
+            // cboSexo
+            // 
+            cboSexo.BackColor = Color.White;
+            cboSexo.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboSexo.Font = new Font("Segoe UI", 11F);
+            cboSexo.FormattingEnabled = true;
+            cboSexo.Items.AddRange(new object[] { "Hombre", "Mujer" });
+            cboSexo.Location = new Point(38, 249);
+            cboSexo.Name = "cboSexo";
+            cboSexo.Size = new Size(538, 28);
+            cboSexo.TabIndex = 4;
+            // 
+            // lblAyuda
+            // 
+            lblAyuda.AutoSize = true;
+            lblAyuda.Font = new Font("Segoe UI", 9F);
+            lblAyuda.ForeColor = Color.FromArgb(107, 100, 96);
+            lblAyuda.Location = new Point(38, 291);
+            lblAyuda.Name = "lblAyuda";
+            lblAyuda.Text = "Completá todos los campos para guardar los datos del empleado.";
+            // 
+            // panelBotones
+            // 
+            panelBotones.BackColor = Color.FromArgb(235, 230, 225);
+            panelBotones.Controls.Add(btnAceptar);
+            panelBotones.Controls.Add(btnCancelar);
+            panelBotones.Dock = DockStyle.Bottom;
+            panelBotones.Name = "panelBotones";
+            panelBotones.Size = new Size(620, 86);
+            panelBotones.TabIndex = 2;
+            // 
+            // btnAceptar
+            // 
+            btnAceptar.BackColor = Color.FromArgb(139, 43, 39);
+            btnAceptar.FlatAppearance.BorderSize = 0;
+            btnAceptar.FlatStyle = FlatStyle.Flat;
+            btnAceptar.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnAceptar.ForeColor = Color.White;
+            btnAceptar.Location = new Point(414, 21);
+            btnAceptar.Name = "btnAceptar";
+            btnAceptar.Size = new Size(162, 44);
+            btnAceptar.TabIndex = 5;
+            btnAceptar.Text = "Aceptar";
+            btnAceptar.UseVisualStyleBackColor = false;
+            btnAceptar.Click += btnAceptar_Click;
+            // 
+            // btnCancelar
+            // 
+            btnCancelar.BackColor = Color.FromArgb(215, 209, 204);
+            btnCancelar.FlatAppearance.BorderSize = 0;
+            btnCancelar.FlatStyle = FlatStyle.Flat;
+            btnCancelar.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnCancelar.ForeColor = Color.FromArgb(51, 48, 47);
+            btnCancelar.Location = new Point(236, 21);
+            btnCancelar.Name = "btnCancelar";
+            btnCancelar.Size = new Size(162, 44);
+            btnCancelar.TabIndex = 6;
+            btnCancelar.Text = "Cancelar";
+            btnCancelar.UseVisualStyleBackColor = false;
+            btnCancelar.Click += btnCancelar_Click;
             // 
             // errorProvider1
             // 
             errorProvider1.ContainerControl = this;
             // 
-            // label5
-            // 
-            label5.AutoSize = true;
-            label5.Location = new Point(12, 212);
-            label5.Name = "label5";
-            label5.Size = new Size(32, 15);
-            label5.TabIndex = 16;
-            label5.Text = "Sexo";
-            // 
-            // txtSexo
-            // 
-            txtSexo.Location = new Point(159, 204);
-            txtSexo.MaxLength = 6;
-            txtSexo.Name = "txtSexo";
-            txtSexo.Size = new Size(112, 23);
-            txtSexo.TabIndex = 17;
-            // 
             // frmEmpleadosAE
             // 
+            AcceptButton = btnAceptar;
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(412, 388);
-            Controls.Add(label5);
-            Controls.Add(label4);
-            Controls.Add(txtSexo);
-            Controls.Add(txtPorcentajeComision);
-            Controls.Add(txtApellido);
-            Controls.Add(label3);
-            Controls.Add(txtDocumento);
-            Controls.Add(label2);
-            Controls.Add(txtNombre);
-            Controls.Add(btnCancelar);
-            Controls.Add(btnAceptar);
-            Controls.Add(label1);
+            BackColor = Color.FromArgb(246, 243, 238);
+            CancelButton = btnCancelar;
+            ClientSize = new Size(620, 540);
+            Controls.Add(panelFormulario);
+            Controls.Add(panelBotones);
+            Controls.Add(panelEncabezado);
+            Font = new Font("Segoe UI", 9F);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
             Name = "frmEmpleadosAE";
-            Text = "frmEmpleadosAE";
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Agregar empleado";
+            panelEncabezado.ResumeLayout(false);
+            panelEncabezado.PerformLayout();
+            panelFormulario.ResumeLayout(false);
+            panelFormulario.PerformLayout();
+            panelBotones.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)errorProvider1).EndInit();
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
 
+        private Panel panelEncabezado;
+        private Label lblTituloAE;
+        private Label lblSubtituloAE;
+        private Panel panelFormulario;
         private TextBox txtNombre;
-        private Button btnCancelar;
-        private Button btnAceptar;
-        private Label label1;
+        private TextBox txtApellido;
         private TextBox txtDocumento;
+        private TextBox txtPorcentajeComision;
+        private ComboBox cboSexo;
+        private Label label1;
         private Label label2;
         private Label label3;
-        private TextBox txtApellido;
         private Label label4;
-        private TextBox txtPorcentajeComision;
-        private ErrorProvider errorProvider1;
         private Label label5;
-        private TextBox txtSexo;
+        private Label lblAyuda;
+        private Panel panelBotones;
+        private Button btnAceptar;
+        private Button btnCancelar;
+        private ErrorProvider errorProvider1;
     }
 }

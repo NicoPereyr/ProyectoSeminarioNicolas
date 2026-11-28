@@ -44,11 +44,16 @@
             lblTituloModernizado = new Label();
             lblSubtituloModernizado = new Label();
             panelFondoGrilla = new Panel();
+            panelBusqueda = new Panel();
+            lblBuscarIntegrado = new Label();
+            txtBuscar = new TextBox();
+            btnLimpiarBusqueda = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvDatos).BeginInit();
             topTS.SuspendLayout();
             panelNavegacion.SuspendLayout();
             panelEncabezado.SuspendLayout();
             panelFondoGrilla.SuspendLayout();
+            panelBusqueda.SuspendLayout();
             SuspendLayout();
             // 
             // dgvDatos
@@ -224,6 +229,7 @@
             tsbFiltrar.Name = "tsbFiltrar";
             tsbFiltrar.Size = new Size(108, 39);
             tsbFiltrar.Text = "Buscar";
+            tsbFiltrar.Visible = false; // Reemplazado por la búsqueda integrada.
             tsbFiltrar.Click += tsbFiltrar_Click;
             // 
             // tsbRefrescar
@@ -386,6 +392,45 @@
             lblSubtituloModernizado.TabIndex = 1;
             lblSubtituloModernizado.Text = "HAMBURGUESERÍA | PROYECTO SEMINARIO";
             // 
+            // panelBusqueda
+            panelBusqueda.BackColor = Color.FromArgb(246, 243, 238);
+            panelBusqueda.Dock = DockStyle.Top;
+            panelBusqueda.Height = 82;
+            panelBusqueda.Name = "panelBusqueda";
+            panelBusqueda.Controls.Add(lblBuscarIntegrado);
+            panelBusqueda.Controls.Add(txtBuscar);
+            panelBusqueda.Controls.Add(btnLimpiarBusqueda);
+            // lblBuscarIntegrado
+            lblBuscarIntegrado.AutoSize = true;
+            lblBuscarIntegrado.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblBuscarIntegrado.ForeColor = Color.FromArgb(55, 50, 47);
+            lblBuscarIntegrado.Location = new Point(29, 7);
+            lblBuscarIntegrado.Name = "lblBuscarIntegrado";
+            lblBuscarIntegrado.Text = "Buscar empleado por nombre o apellido";
+            // txtBuscar
+            txtBuscar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtBuscar.Font = new Font("Segoe UI", 11F);
+            txtBuscar.Location = new Point(29, 34);
+            txtBuscar.Name = "txtBuscar";
+            txtBuscar.PlaceholderText = "Escribí el nombre o apellido del empleado...";
+            txtBuscar.Size = new Size(690, 30);
+            txtBuscar.TabIndex = 0;
+            txtBuscar.TextChanged += txtBuscar_TextChanged;
+            // btnLimpiarBusqueda
+            btnLimpiarBusqueda.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnLimpiarBusqueda.BackColor = Color.FromArgb(225, 219, 214);
+            btnLimpiarBusqueda.Cursor = Cursors.Hand;
+            btnLimpiarBusqueda.FlatAppearance.BorderSize = 0;
+            btnLimpiarBusqueda.FlatStyle = FlatStyle.Flat;
+            btnLimpiarBusqueda.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnLimpiarBusqueda.ForeColor = Color.FromArgb(45, 35, 30);
+            btnLimpiarBusqueda.Location = new Point(740, 31);
+            btnLimpiarBusqueda.Name = "btnLimpiarBusqueda";
+            btnLimpiarBusqueda.Size = new Size(120, 35);
+            btnLimpiarBusqueda.Text = "Limpiar";
+            btnLimpiarBusqueda.UseVisualStyleBackColor = false;
+            btnLimpiarBusqueda.Click += btnLimpiarBusqueda_Click;
+            // 
             // panelFondoGrilla
             // 
             panelFondoGrilla.BackColor = Color.FromArgb(246, 243, 238);
@@ -405,6 +450,7 @@
             ClientSize = new Size(1050, 730);
             Controls.Add(panelFondoGrilla);
             Controls.Add(panelNavegacion);
+            Controls.Add(panelBusqueda);
             Controls.Add(topTS);
             Controls.Add(panelEncabezado);
             MinimumSize = new Size(780, 560);
@@ -419,6 +465,8 @@
             panelEncabezado.ResumeLayout(false);
             panelEncabezado.PerformLayout();
             panelFondoGrilla.ResumeLayout(false);
+            panelBusqueda.ResumeLayout(false);
+            panelBusqueda.PerformLayout();
             ResumeLayout(false);
         }
         #endregion
@@ -450,5 +498,9 @@
         private Label lblTituloModernizado;
         private Label lblSubtituloModernizado;
         private Panel panelFondoGrilla;
+        private Panel panelBusqueda;
+        private Label lblBuscarIntegrado;
+        private TextBox txtBuscar;
+        private Button btnLimpiarBusqueda;
     }
 }

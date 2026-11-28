@@ -8,136 +8,92 @@ namespace ProyectoSeminario.Windows.Formularios
 {
     public partial class frmProductosAE : Form
     {
-        private readonly IServiceProvider? _serviceProvider;
-        private readonly IServiciosProductos? _servicio;
-
-        private string imagenNoDisponible = Environment.CurrentDirectory + @"\Imágenes\SinImagenDisponible.jpg";
-        private string archivoNoEncontrado = Environment.CurrentDirectory + @"\Imágenes\ArchivoNoEncontrado.jpg";
-        private string? archivoImagen = string.Empty;
-        private string carpetaImagen = Environment.CurrentDirectory + @"\Imágenes\";
-
+        private readonly IServiceProvider _serviceProvider;
+        private readonly IServiciosProductos _servicio;
         private Producto? producto;
-        private Categoria? categoriaSeleccionada;
 
         public frmProductosAE(IServiceProvider? serviceProvider)
         {
             InitializeComponent();
-            if (serviceProvider == null)
-            {
-                throw new ApplicationException("Dependencias no cargadas");
-            }
-            _serviceProvider = serviceProvider;
-            _servicio = _serviceProvider?.GetService<IServiciosProductos>()
-                ?? throw new ApplicationException("Dependencias no cargadas!!!"); ;
+            _serviceProvider = serviceProvider
+                ?? throw new ApplicationException("Dependencias no cargadas");
+            _servicio = _serviceProvider.GetRequiredService<IServiciosProductos>();
         }
 
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             CombosHelper.CargarComboCategorias(ref cboCategorias, _serviceProvider);
-            // Si el objeto ya está en la grilla, toma los datos de ahí y los muestra en frmAE
+
             if (producto != null)
             {
+                lblTituloAE.Text = "Editar producto";
+                Text = "Editar producto";
                 txtNombre.Text = producto.Nombre;
-                txtDescripcion.Text = producto.Descripcion;
-                txtPrecio.Text = producto.PrecioVenta.ToString();
+                txtDescripcion.Text = producto.Descripcion ?? string.Empty;
+                txtPrecio.Text = producto.PrecioVenta.ToString("N2");
                 cboCategorias.SelectedValue = producto.CategoriaId;
-
-                //Veo si el producto tiene alguna imagen asociada
-                if (producto.Imagen != string.Empty)
-                {
-                    //Me aseguro que esa imagen exista
-                    if (!File.Exists($"{carpetaImagen}{producto.Imagen}"))
-                    {
-                        //Si no existe, muestro la imagen de archivo no encontrado
-                        //picImagen.Image = Image.FromFile(archivoNoEncontrado);
-                    }
-                    else
-                    {
-                        //Caso contrario muestro la imagen
-                        picImagen.Image = Image.FromFile($"{carpetaImagen}{producto.Imagen}");
-                        archivoImagen = producto.Imagen;
-                    }
-                }
-                else
-                {
-                    //Si no tiene imagen muestro Sin Imagen 
-                    picImagen.Image = null;
-                }
+            }
+            else
+            {
+                lblTituloAE.Text = "Agregar producto";
+                Text = "Agregar producto";
             }
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
+            DialogResult = DialogResult.Cancel;
             Close();
         }
 
         private void btnAceptar_Click(object sender, EventArgs e)
         {
-            if (ValidarDatos())
-            {
-                if (producto is null)
-                {
-                    producto = new Producto();
-                }
-                producto.Nombre = txtNombre.Text;
-                producto.Descripcion = txtDescripcion.Text;
-                producto.PrecioVenta = decimal.Parse(txtPrecio.Text);
-                if (cboCategorias.SelectedValue is not null)
-                {
-                    producto.CategoriaId = (int)cboCategorias.SelectedValue;
+            if (!ValidarDatos())
+                return;
 
-                    var CategoriaSeleccionada = (Categoria)cboCategorias.SelectedItem!;
-                    
-                    producto.Categoria = categoriaSeleccionada;
-                    producto.Activo = true;
-                }
+            // Al editar mantenemos la entidad y su Imagen original,
+            // aunque este formulario ya no muestre ni cargue imágenes.
+            producto ??= new Producto { Imagen = string.Empty };
+            producto.Nombre = txtNombre.Text.Trim();
+            producto.Descripcion = txtDescripcion.Text.Trim();
+            producto.PrecioVenta = decimal.Parse(txtPrecio.Text);
+            producto.CategoriaId = (int)cboCategorias.SelectedValue!;
 
-                producto.Imagen = archivoImagen;
-                if (!string.IsNullOrWhiteSpace(producto.Imagen))
-                {
-                    if (!File.Exists($"{carpetaImagen}{producto.Imagen}"))
-                    {
-                        picImagen.Image = Image.FromFile(archivoNoEncontrado);
-                    }
-                    else
-                    {
-                        picImagen.Image = Image.FromFile($"{carpetaImagen}{producto.Imagen}");
-                    }
-                }
-                else
-                {
-                    //Si no tiene imagen muestro Sin Imagen 
+            // Evitamos adjuntar una categoría obtenida desde otro contexto.
+            producto.Categoria = null;
 
-                    picImagen.Image = null;
+            // Solo los productos nuevos se crean activos; al editar se conserva su estado.
+            if (producto.ProductoId == 0)
+                producto.Activo = true;
 
-                }
-                DialogResult = DialogResult.OK;
-            }
+            DialogResult = DialogResult.OK;
+            Close();
         }
 
         private bool ValidarDatos()
         {
+            errorProvider1.Clear();
             bool valido = true;
-            errorProvider1.Clear();
-            if (string.IsNullOrEmpty(txtNombre.Text))
+
+            if (string.IsNullOrWhiteSpace(txtNombre.Text))
             {
+                errorProvider1.SetError(txtNombre, "El nombre del producto es obligatorio.");
                 valido = false;
-                errorProvider1.SetError(txtNombre, "Nombre de producto es requerido");
             }
-            errorProvider1.Clear();
-            if (string.IsNullOrEmpty(txtPrecio.Text)
-                || !decimal.TryParse(txtPrecio.Text, out var precio)
-                || precio < 0)
+
+            if (!decimal.TryParse(txtPrecio.Text, out var precio) || precio < 0)
             {
+                errorProvider1.SetError(txtPrecio, "Ingresá un precio válido, igual o mayor que cero.");
                 valido = false;
-                errorProvider1.SetError(txtPrecio, "Precio no válido");
             }
-            if (cboCategorias.SelectedIndex == 0)
+
+            if (cboCategorias.SelectedValue is not int categoriaId || categoriaId <= 0)
             {
+                errorProvider1.SetError(cboCategorias, "Seleccioná una categoría.");
                 valido = false;
-                errorProvider1.SetError(cboCategorias, "Debe seleccionar una categoría");
             }
+
             return valido;
         }
 
@@ -145,6 +101,7 @@ namespace ProyectoSeminario.Windows.Formularios
         {
             this.producto = producto;
         }
+
         public Producto? GetProducto()
         {
             return producto;
@@ -152,38 +109,20 @@ namespace ProyectoSeminario.Windows.Formularios
 
         public void SetProductoDto(ProductoListDto productoDto)
         {
-            this.producto = new Producto
+            // Recuperamos el registro existente para conservar Activo e Imagen
+            // aunque ya no editemos imágenes en este formulario.
+            var existente = _servicio.GetProductoPorId(productoDto.ProductoId);
+
+            producto = new Producto
             {
                 ProductoId = productoDto.ProductoId,
                 Nombre = productoDto.Nombre,
                 Descripcion = productoDto.Descripcion,
                 PrecioVenta = productoDto.PrecioVenta,
-                Activo = true,
-                Imagen = productoDto.Imagen?.ToString() ?? string.Empty,
-                CategoriaId = productoDto.CategoriaId
+                Imagen = existente?.Imagen ?? string.Empty,
+                CategoriaId = productoDto.CategoriaId,
+                Activo = existente?.Activo ?? true
             };
         }
-
-        private void btnBuscarImagen_Click(object sender, EventArgs e)
-        {
-            //Seteo del openFileDialog
-            openFileDialog1.Multiselect = false;
-            openFileDialog1.InitialDirectory = Environment.CurrentDirectory + @"Todos los archivos (.)|.|Archivos PNG (.png)|.png|Archivos JFIF (.jfif)|.jfif|Archivos JPG (.jpg)|.jpg";
-            openFileDialog1.FilterIndex = 1;
-            openFileDialog1.RestoreDirectory = true;
-            DialogResult dr = openFileDialog1.ShowDialog(this);//muestro el openFileDialog
-
-            if (dr == DialogResult.OK)
-            {
-                //Veo si tengo algun imagen seleccionada
-                if (openFileDialog1.FileName == null)
-                {
-                    return;//sino me voy
-                }
-                picImagen.Image = Image.FromFile(openFileDialog1.FileName);
-                archivoImagen = openFileDialog1.SafeFileName;//Tomo la ruta y el nombre del archivo
-            }
-        }
-
     }
 }

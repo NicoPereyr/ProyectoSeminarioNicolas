@@ -85,29 +85,11 @@ namespace ProyectoSeminario.Windows.Formularios
                 return;
             }
 
-            string mensaje = $"Venta N° {venta.VentaId}\n";
-            mensaje += $"Fecha: {venta.FechaVenta:dd/MM/yyyy HH:mm}\n";
-            mensaje += $"Empleado: {venta.Empleado?.Apellido}, {venta.Empleado?.Nombre}\n";
-            mensaje += $"Estado: {(venta.Anulada ? "Anulada" : "Activa")}\n";
-            mensaje += "\nPRODUCTOS VENDIDOS\n";
-            mensaje += "--------------------------------\n";
-
-            foreach (var detalle in venta.Detalles)
+            // Abrir la nueva ventana de detalle
+            using (var frm = new frmDetalleVenta(venta))
             {
-                mensaje += $"{detalle.Producto?.Nombre}\n";
-                mensaje += $"Cantidad: {detalle.Cantidad}\n";
-                mensaje += $"Precio: ${detalle.PrecioUnitario:N2}\n";
-                mensaje += $"Subtotal: ${detalle.Subtotal:N2}\n\n";
+                frm.ShowDialog(this);
             }
-
-            mensaje += "--------------------------------\n";
-            mensaje += $"TOTAL: ${venta.Total:N2}";
-
-            MessageBox.Show(
-                mensaje,
-                "Detalle de venta",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
         }
 
 
