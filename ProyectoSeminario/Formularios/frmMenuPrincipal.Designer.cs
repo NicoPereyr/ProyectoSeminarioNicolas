@@ -252,7 +252,7 @@
             // panelFormHijo
             // 
             panelFormHijo.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            panelFormHijo.AutoSize = true;
+            panelFormHijo.AutoSize = false;
             panelFormHijo.Location = new Point(134, 28);
             panelFormHijo.Name = "panelFormHijo";
             panelFormHijo.Size = new Size(866, 692);
@@ -264,7 +264,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Gainsboro;
-            BackgroundImage = Properties.Resources.logopan;
+            BackgroundImage = null;
             BackgroundImageLayout = ImageLayout.Center;
             ClientSize = new Size(1000, 720);
             Controls.Add(panelFormHijo);

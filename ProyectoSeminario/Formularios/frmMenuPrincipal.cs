@@ -27,14 +27,13 @@ namespace ProyectoSeminario.Windows.Formularios
                 this.panelFormHijo.Controls[0].Dispose();
             }
 
-            formHijo.TopLevel = false;  // Indica que este formulario no es de nivel superior
-            formHijo.FormBorderStyle = FormBorderStyle.None;  // Sin borde
-            formHijo.Dock = DockStyle.Fill;  // Hace que el formulario ocupe todo el panel
-
-            this.panelFormHijo.Controls.Add(formHijo);  // Añade el formulario al panel
-            this.panelFormHijo.Tag = formHijo;  // Asigna el formulario al Tag del panel
-            formHijo.BringToFront();  // Trae el formulario al frente
-            formHijo.Show();  // Muestra el formulario
+            formHijo.TopLevel = false;
+            formHijo.FormBorderStyle = FormBorderStyle.None;
+            formHijo.Dock = DockStyle.Fill;
+            this.panelFormHijo.Controls.Add(formHijo);
+            this.panelFormHijo.Tag = formHijo;
+            formHijo.BringToFront();
+            formHijo.Show();
         }
 
         protected override void WndProc(ref Message m)
@@ -52,7 +51,6 @@ namespace ProyectoSeminario.Windows.Formularios
                     break;
             }
         }
-        //----------------DIBUJAR RECTANGULO / EXCLUIR ESQUINA PANEL 
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
@@ -62,16 +60,13 @@ namespace ProyectoSeminario.Windows.Formularios
             this.panelContenedorPrincipal.Region = region;
             this.Invalidate();
         }
-        //----------------COLOR Y GRIP DE RECTANGULO INFERIOR
         protected override void OnPaint(PaintEventArgs e)
         {
-            SolidBrush blueBrush = new SolidBrush(Color.FromArgb(14, 30, 54));
+            using SolidBrush blueBrush = new SolidBrush(Color.FromArgb(14, 30, 54));
             e.Graphics.FillRectangle(blueBrush, sizeGripRectangle);
             base.OnPaint(e);
             ControlPaint.DrawSizeGrip(e.Graphics, Color.Transparent, sizeGripRectangle);
         }
-
-
 
         private void btnProductos_Click(object sender, EventArgs e)
         {
@@ -79,18 +74,13 @@ namespace ProyectoSeminario.Windows.Formularios
             AbrirFormularioEnPanel(frm);
             panelFormHijo.Visible = true;
         }
-
         private void btnCategorias_Click(object sender, EventArgs e)
         {
             frmCategorias frm = new frmCategorias(_serviceProvider);
             AbrirFormularioEnPanel(frm);
             panelFormHijo.Visible = true;
         }
-
-        private void btnCerrar_Click(object sender, EventArgs e)
-        {
-            Close();
-        }
+        private void btnCerrar_Click(object sender, EventArgs e) => Close();
 
         int lx, ly;
         int sw, sh;
@@ -102,10 +92,9 @@ namespace ProyectoSeminario.Windows.Formularios
             sh = this.Size.Height;
             btnMaximizar.Visible = false;
             btnRestaurar.Visible = true;
-            this.Size = Screen.PrimaryScreen.WorkingArea.Size;
+            this.Size = Screen.PrimaryScreen!.WorkingArea.Size;
             this.Location = Screen.PrimaryScreen.WorkingArea.Location;
         }
-
         private void btnRestaurar_Click(object sender, EventArgs e)
         {
             btnMaximizar.Visible = true;
@@ -113,22 +102,17 @@ namespace ProyectoSeminario.Windows.Formularios
             this.Size = new Size(sw, sh);
             this.Location = new Point(lx, ly);
         }
-
         private void barraTitulo_MouseMove(object sender, MouseEventArgs e)
         {
             ReleaseCapture();
             SendMessage(this.Handle, 0x112, 0xf012, 0);
         }
-
         [DllImport("user32.DLL", EntryPoint = "ReleaseCapture")]
         private extern static void ReleaseCapture();
         [DllImport("user32.DLL", EntryPoint = "SendMessage")]
         private extern static void SendMessage(System.IntPtr hWnd, int wMsg, int wParam, int lParam);
 
-        private void btnMinimizar_Click(object sender, EventArgs e)
-        {
-            this.WindowState = FormWindowState.Minimized;
-        }
+        private void btnMinimizar_Click(object sender, EventArgs e) => this.WindowState = FormWindowState.Minimized;
 
         private void btnOrdenes_Click(object sender, EventArgs e)
         {
@@ -136,23 +120,16 @@ namespace ProyectoSeminario.Windows.Formularios
             AbrirFormularioEnPanel(frm);
             panelFormHijo.Visible = true;
         }
-
         private void btnEmpleados_Click(object sender, EventArgs e)
         {
-            {
-                frmEmpleados frm = new frmEmpleados(_serviceProvider);
-                AbrirFormularioEnPanel(frm);
-                panelFormHijo.Visible = true;
-            }
-
+            frmEmpleados frm = new frmEmpleados(_serviceProvider);
+            AbrirFormularioEnPanel(frm);
+            panelFormHijo.Visible = true;
         }
         private void btnHistorialVentas_Click(object sender, EventArgs e)
         {
-            frmHistorialVentas frm =
-                new frmHistorialVentas(_serviceProvider!);
-
+            frmHistorialVentas frm = new frmHistorialVentas(_serviceProvider!);
             AbrirFormularioEnPanel(frm);
-
             panelFormHijo.Visible = true;
         }
     }
